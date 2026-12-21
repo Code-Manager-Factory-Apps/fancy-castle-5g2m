@@ -339,30 +339,31 @@ export function buildPersonBody() {
   const shirtProfile = (y) => {
     const t = clamp((y - 0.62) / (COLLAR_SEAM_Y - 0.62), 0, 1);
     const cx = sampleProfile([[0, -2.435], [0.45, -2.418], [0.80, -2.408], [1.0, -2.400]], t);
-    const rx = sampleProfile([[0, 0.122], [0.45, 0.132], [0.78, 0.118], [0.90, 0.088], [1.0, 0.043]], t);
-    const rz = sampleProfile([[0, 0.162], [0.45, 0.168], [0.78, 0.145], [0.90, 0.098], [1.0, 0.043]], t);
+    const rx = sampleProfile([[0, 0.142], [0.45, 0.150], [0.78, 0.136], [0.90, 0.096], [1.0, 0.043]], t);
+    const rz = sampleProfile([[0, 0.188], [0.45, 0.194], [0.78, 0.168], [0.90, 0.112], [1.0, 0.043]], t);
     return { cx, rx, rz };
   };
 
   // Smooth throat/upper-chest skin wedge inside the V-opening (synced to portrait skin tone)
   {
-    const segU = 28;
+      const segU = 28;
     const segV = 14;
     const positions = [];
     const indices = [];
 
     for (let iv = 0; iv <= segV; iv++) {
       const v = iv / segV;
-      const y = lerp(1.028, 1.112, v);
+        const y = lerp(1.042, 1.110, v);
       const prof = shirtProfile(y);
-      const neckBlend = smoothstep(1.028, 1.076, y);
-      const rx = lerp(prof.rx - 0.0025, 0.0365, neckBlend);
-      const rz = lerp(prof.rz - 0.0025, 0.0350, neckBlend);
-      const cx = lerp(prof.cx, -2.400, neckBlend);
+        const neckBlend = smoothstep(1.042, 1.078, y);
+        const halfWidth = 0.037 * v;
+        const rx = lerp(prof.rx - 0.0025, 0.046, neckBlend);
+        const rz = lerp(prof.rz - 0.0025, 0.046, neckBlend);
+        const cx = lerp(prof.cx, -2.400, neckBlend);
 
       for (let iu = 0; iu <= segU; iu++) {
         const u = iu / segU;
-        const theta = lerp(-1.35, 1.35, u);
+          const theta = Math.asin(clamp(halfWidth / rz, 0, 0.82)) * (u * 2 - 1);
         positions.push(cx + rx * Math.cos(theta), y, Z0 + rz * Math.sin(theta));
       }
     }
