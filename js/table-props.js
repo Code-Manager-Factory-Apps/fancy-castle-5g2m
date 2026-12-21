@@ -559,6 +559,143 @@ function buildThermos1() {
 }
 
 /**
+ * Builds an Owl Labs Meeting Owl-style 360-degree conference camera (~28 cm tall).
+ * Features a round black base disc, matte black owl-body column, rounded head with
+ * subtle ear-tuft contours, two large round owl-eye camera lenses facing +Z,
+ * and a top 360-degree camera dome with LED ring.
+ */
+function buildOwlCam() {
+  const group = new THREE.Group();
+  group.name = 'OwlCam';
+
+  const matteBlackMat = new THREE.MeshStandardMaterial({
+    color: 0x1a1c1f,
+    roughness: 0.62,
+    metalness: 0.10,
+  });
+  const speakerGrilleMat = new THREE.MeshStandardMaterial({
+    color: 0x24272c,
+    roughness: 0.78,
+    metalness: 0.06,
+  });
+  const bezelMat = new THREE.MeshStandardMaterial({
+    color: 0x111316,
+    roughness: 0.28,
+    metalness: 0.45,
+  });
+  const lensGlassMat = new THREE.MeshPhysicalMaterial({
+    color: 0x0b1220,
+    roughness: 0.06,
+    metalness: 0.25,
+    clearcoat: 1.0,
+    clearcoatRoughness: 0.04,
+  });
+  const pupilMat = new THREE.MeshStandardMaterial({
+    color: 0x3b485e,
+    roughness: 0.2,
+    metalness: 0.5,
+  });
+  const ledRingMat = new THREE.MeshStandardMaterial({
+    color: 0x4ae08c,
+    emissive: 0x28b86a,
+    emissiveIntensity: 0.75,
+    roughness: 0.3,
+  });
+
+  // 1. Round black base disc (y = 0 .. 0.015)
+  const baseMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.056, 0.058, 0.015, 32), bezelMat);
+  baseMesh.position.y = 0.0075;
+  baseMesh.castShadow = true;
+  baseMesh.receiveShadow = true;
+  group.add(baseMesh);
+
+  // 2. Owl-body column & rounded head via LatheGeometry (y = 0.015 .. 0.266)
+  const bodyPts = [
+    new THREE.Vector2(0.000, 0.015),
+    new THREE.Vector2(0.048, 0.015),
+    new THREE.Vector2(0.050, 0.055),
+    new THREE.Vector2(0.046, 0.130),
+    new THREE.Vector2(0.043, 0.175),
+    new THREE.Vector2(0.048, 0.205),
+    new THREE.Vector2(0.050, 0.232),
+    new THREE.Vector2(0.044, 0.254),
+    new THREE.Vector2(0.026, 0.265),
+    new THREE.Vector2(0.000, 0.266),
+  ];
+  const bodyMesh = new THREE.Mesh(new THREE.LatheGeometry(bodyPts, 32), matteBlackMat);
+  bodyMesh.castShadow = true;
+  bodyMesh.receiveShadow = true;
+  group.add(bodyMesh);
+
+  // Mid-body acoustic speaker grille band
+  const grilleBand = new THREE.Mesh(new THREE.CylinderGeometry(0.0472, 0.0492, 0.072, 32, 1, true), speakerGrilleMat);
+  grilleBand.position.y = 0.092;
+  group.add(grilleBand);
+
+  // Subtle owl ear-tuft brow ridges on upper left/right of head
+  for (const side of [-1, 1]) {
+    const tuftGeo = new THREE.SphereGeometry(0.016, 14, 12);
+    tuftGeo.scale(1.1, 0.65, 0.85);
+    const tuft = new THREE.Mesh(tuftGeo, matteBlackMat);
+    tuft.position.set(side * 0.026, 0.250, 0.014);
+    tuft.rotation.z = side * -0.35;
+    tuft.castShadow = true;
+    group.add(tuft);
+  }
+
+  // 3. Two large round "owl-eye" camera lenses on the front (+Z)
+  for (const side of [-1, 1]) {
+    const eyeGroup = new THREE.Group();
+    eyeGroup.position.set(side * 0.020, 0.224, 0.044);
+    eyeGroup.rotation.y = side * 0.24;
+
+    const outerBezel = new THREE.Mesh(new THREE.TorusGeometry(0.0145, 0.0032, 12, 24), bezelMat);
+    eyeGroup.add(outerBezel);
+
+    const backing = new THREE.Mesh(new THREE.CylinderGeometry(0.0145, 0.0145, 0.006, 24), bezelMat);
+    backing.rotation.x = Math.PI / 2;
+    backing.position.z = -0.003;
+    eyeGroup.add(backing);
+
+    const lens = new THREE.Mesh(new THREE.SphereGeometry(0.0125, 20, 14, 0, Math.PI * 2, 0, Math.PI * 0.45), lensGlassMat);
+    lens.rotation.x = Math.PI / 2;
+    lens.scale.set(1, 1, 0.45);
+    lens.position.z = -0.001;
+    eyeGroup.add(lens);
+
+    const pupil = new THREE.Mesh(new THREE.RingGeometry(0.0035, 0.0062, 18), pupilMat);
+    pupil.position.z = 0.0046;
+    eyeGroup.add(pupil);
+
+    group.add(eyeGroup);
+  }
+
+  // Small owl-beak / center status ridge between & below the eyes
+  const beakGeo = new THREE.ConeGeometry(0.0055, 0.012, 4);
+  beakGeo.rotateX(Math.PI * 0.72);
+  beakGeo.rotateY(Math.PI / 4);
+  const beak = new THREE.Mesh(beakGeo, bezelMat);
+  beak.position.set(0, 0.205, 0.050);
+  group.add(beak);
+
+  // 4. Top 360-degree camera turret & green LED ring on the crown (reaching ~0.28 m)
+  const topNeck = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.018, 0.008, 24), bezelMat);
+  topNeck.position.y = 0.268;
+  group.add(topNeck);
+
+  const ledRing = new THREE.Mesh(new THREE.TorusGeometry(0.0165, 0.0016, 8, 24), ledRingMat);
+  ledRing.rotation.x = Math.PI / 2;
+  ledRing.position.y = 0.266;
+  group.add(ledRing);
+
+  const topDome = new THREE.Mesh(new THREE.SphereGeometry(0.0155, 20, 14, 0, Math.PI * 2, 0, Math.PI * 0.55), lensGlassMat);
+  topDome.position.y = 0.271;
+  group.add(topDome);
+
+  return group;
+}
+
+/**
  * Builds the second white bottle (WhiteBottle2).
  */
 function buildWhiteBottle2() {
@@ -992,9 +1129,15 @@ export function buildTableProps() {
   powerStrip.rotation.y = 0.08;
   root.add(powerStrip);
 
+  // Meeting Owl 360 conference camera at the centre of the long table (between thermos1 & tissueBox1)
+  const owlCam = buildOwlCam();
+  owlCam.position.set(-1.36, TABLE_Y, 0.28);
+  owlCam.rotation.y = -Math.PI * 0.42;
+  root.add(owlCam);
+
   // Black power bricks & phone charger
   const brick1 = buildPowerBrick();
-  brick1.position.set(-1.48, TABLE_Y, 0.28);
+  brick1.position.set(-1.58, TABLE_Y, 0.24);
   brick1.rotation.y = 0.35;
   root.add(brick1);
 

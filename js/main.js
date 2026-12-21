@@ -45,35 +45,35 @@ function getPresetForAspect(presetName, aspect) {
   const portraitT = clampVal((1.05 - safeAspect) / (1.05 - 0.46), 0, 1);
 
   if (presetName === 'photo') {
-    // Desktop matches room-ref.jpg (left AC/window, man + both pink laptops, back window/trees, full round table + right mural)
-    // Mobile smoothly reframes onto the seated man, both pink laptops, conference table, and back window.
+    // Desktop matches room-ref.jpg (full left AC/window, man + both pink laptops, Owl cam, back window/trees, round table + right mural)
+    // Mobile smoothly reframes onto the seated man, both pink laptops, Owl cam, conference table, and back window.
     const pos = new THREE.Vector3(
-      THREE.MathUtils.lerp(-2.72, -2.30, portraitT),
-      THREE.MathUtils.lerp(2.42, 2.25, portraitT),
-      THREE.MathUtils.lerp(2.80, 2.65, portraitT)
+      THREE.MathUtils.lerp(-2.66, -2.30, portraitT),
+      THREE.MathUtils.lerp(2.08, 2.05, portraitT),
+      THREE.MathUtils.lerp(3.22, 2.95, portraitT)
     );
     const target = new THREE.Vector3(
-      THREE.MathUtils.lerp(0.20, -0.75, portraitT),
-      THREE.MathUtils.lerp(0.88, 0.92, portraitT),
-      THREE.MathUtils.lerp(-1.28, -0.30, portraitT)
+      THREE.MathUtils.lerp(0.05, -0.75, portraitT),
+      THREE.MathUtils.lerp(1.04, 0.96, portraitT),
+      THREE.MathUtils.lerp(-1.15, -0.30, portraitT)
     );
-    const fov = THREE.MathUtils.lerp(66, 78, portraitT);
+    const fov = THREE.MathUtils.lerp(72, 82, portraitT);
     return { pos, target, fov };
   }
 
   if (presetName === 'person-front') {
     return {
-      pos: new THREE.Vector3(-1.38, 1.33, 0.75),
-      target: new THREE.Vector3(-2.38, 1.24, 0.75),
-      fov: THREE.MathUtils.lerp(34, 52, portraitT)
+      pos: new THREE.Vector3(-1.58, 1.26, 0.75),
+      target: new THREE.Vector3(-2.38, 1.20, 0.75),
+      fov: THREE.MathUtils.lerp(30, 46, portraitT)
     };
   }
 
   if (presetName === 'person-3q') {
     return {
-      pos: new THREE.Vector3(-1.42, 1.36, 1.48),
-      target: new THREE.Vector3(-2.36, 1.21, 0.75),
-      fov: THREE.MathUtils.lerp(38, 56, portraitT)
+      pos: new THREE.Vector3(-1.66, 1.27, 1.32),
+      target: new THREE.Vector3(-2.38, 1.19, 0.75),
+      fov: THREE.MathUtils.lerp(32, 48, portraitT)
     };
   }
 
@@ -129,6 +129,9 @@ const canvas = document.getElementById('scene-canvas');
 const loadingOverlay = document.getElementById('loading-overlay');
 const loadingText = document.getElementById('loading-text');
 const toastEl = document.getElementById('toast');
+const btnToggleInfo = document.getElementById('btn-toggle-info');
+const btnCloseInfo = document.getElementById('btn-close-info');
+const sceneInfoCard = document.getElementById('scene-info-card');
 const btnToggleRefs = document.getElementById('btn-toggle-refs');
 const btnCloseRefs = document.getElementById('btn-close-refs');
 const refPanel = document.getElementById('ref-panel');
@@ -563,12 +566,30 @@ function exportGLB({ triggerDownload = true } = {}) {
   });
 }
 
-// Reference Photos Toggle
+// Reference Photos & Scene Guide Toggles
 function setRefPanelOpen(open) {
   refPanel.classList.toggle('is-collapsed', !open);
   refPanel.setAttribute('aria-hidden', String(!open));
   btnToggleRefs.setAttribute('aria-expanded', String(open));
 }
+
+function setInfoCardOpen(open) {
+  if (!sceneInfoCard || !btnToggleInfo) return;
+  sceneInfoCard.classList.toggle('is-collapsed', !open);
+  sceneInfoCard.setAttribute('aria-hidden', String(!open));
+  btnToggleInfo.setAttribute('aria-expanded', String(open));
+}
+
+// Keep mobile viewport unobstructed on load while showing the guide on desktop
+if (window.innerWidth <= 900) {
+  setInfoCardOpen(false);
+}
+
+btnToggleInfo?.addEventListener('click', () => {
+  const isOpen = !sceneInfoCard.classList.contains('is-collapsed');
+  setInfoCardOpen(!isOpen);
+});
+btnCloseInfo?.addEventListener('click', () => setInfoCardOpen(false));
 
 btnToggleRefs.addEventListener('click', () => {
   const isOpen = !refPanel.classList.contains('is-collapsed');
@@ -576,6 +597,27 @@ btnToggleRefs.addEventListener('click', () => {
 });
 btnCloseRefs.addEventListener('click', () => setRefPanelOpen(false));
 btnExportGlb.addEventListener('click', () => exportGLB({ triggerDownload: true }));
+
+// Keyboard shortcuts: 1-7 camera presets, S/C/W shading, R reference photos, I scene guide
+window.addEventListener('keydown', (e) => {
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  const tag = e.target?.tagName;
+  if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+
+  const key = e.key.toLowerCase();
+  const presetIndex = Number(e.key) - 1;
+  if (e.key >= '1' && e.key <= '7' && presetButtons[presetIndex]) {
+    setCameraPreset(presetButtons[presetIndex].dataset.preset);
+    return;
+  }
+  if (key === 's') setShadingMode('studio');
+  else if (key === 'c') setShadingMode('clay');
+  else if (key === 'w') setShadingMode('wireframe');
+  else if (key === 'r') setRefPanelOpen(refPanel.classList.contains('is-collapsed'));
+  else if (key === 'i' && sceneInfoCard) {
+    setInfoCardOpen(sceneInfoCard.classList.contains('is-collapsed'));
+  }
+});
 
 for (const btn of presetButtons) {
   btn.addEventListener('click', () => setCameraPreset(btn.dataset.preset));
@@ -642,9 +684,9 @@ async function loadSceneModules() {
           group.name = spec.expectedGroup;
         }
         if (spec.isHead) {
-          group.position.set(-2.40, 1.132, 0.75);
+          group.position.set(-2.40, 1.095, 0.75);
           group.rotation.set(0.02, Math.PI / 2, 0);
-          group.scale.set(1.38, 0.86, 1.12);
+          group.scale.set(1.24, 0.92, 1.08);
           headGroup = group;
         }
         if (spec.isBody) {

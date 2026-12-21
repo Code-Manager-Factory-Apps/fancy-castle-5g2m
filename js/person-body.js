@@ -265,42 +265,42 @@ export function buildPersonBody() {
   root.name = 'PersonBody';
 
   // Skin defaults calibrated to portrait.jpg (also dynamically synced via applySkinColor)
-  const skinMat = new THREE.MeshStandardMaterial({ color: 0xe0b195, roughness: 0.58, metalness: 0.02 });
-  const skinLightMat = new THREE.MeshStandardMaterial({ color: 0xe8bea6, roughness: 0.56, metalness: 0.02 });
-  const nailMat = new THREE.MeshStandardMaterial({ color: 0xecd3c2, roughness: 0.48, metalness: 0.02 });
+  const skinMat = new THREE.MeshStandardMaterial({ color: 0xc9967a, roughness: 0.68, metalness: 0.02 });
+  const skinLightMat = new THREE.MeshStandardMaterial({ color: 0xd09e82, roughness: 0.66, metalness: 0.02 });
+  const nailMat = new THREE.MeshStandardMaterial({ color: 0xd4a68e, roughness: 0.56, metalness: 0.02 });
 
-  const shirtTex = createFabricTexture(0x84bdec, 7, 256);
+  const shirtTex = createFabricTexture(0x8ec8f6, 7, 256);
   const shirtMat = new THREE.MeshStandardMaterial({
     color: 0xffffff,
     map: shirtTex,
-    roughness: 0.78,
+    roughness: 0.76,
     metalness: 0.0,
     side: THREE.DoubleSide
   });
   const shirtCollarMat = new THREE.MeshStandardMaterial({
-    color: 0x92c8f2,
-    roughness: 0.74,
+    color: 0x9cd2fa,
+    roughness: 0.72,
     metalness: 0.0,
     side: THREE.DoubleSide
   });
   const shirtPlacketMat = new THREE.MeshStandardMaterial({
-    color: 0x79b4e5,
-    roughness: 0.78,
+    color: 0x7cb9ea,
+    roughness: 0.76,
     metalness: 0.0
   });
 
-  const jacketTex = createFabricTexture(0x373130, 8, 256);
+  const jacketTex = createFabricTexture(0x443a36, 8, 256);
   const jacketMat = new THREE.MeshStandardMaterial({
     color: 0xffffff,
     map: jacketTex,
-    roughness: 0.88,
+    roughness: 0.86,
     metalness: 0.02,
     side: THREE.DoubleSide
   });
   const jacketLapelMat = new THREE.MeshStandardMaterial({
-    color: 0x3c3534,
+    color: 0x4d413c,
     map: jacketTex,
-    roughness: 0.85,
+    roughness: 0.84,
     metalness: 0.02,
     side: THREE.DoubleSide
   });
@@ -520,14 +520,14 @@ export function buildPersonBody() {
       [0.96, 0.122],
       [1.00, 0.074]
     ], v);
-    // Front V-opening half-angle measured from +X (leaves shirt chest, placket, buttons & collar open)
+    // Front V-opening half-angle measured from +X (wide enough so sky-blue shirt chest, placket, buttons & collar read clearly)
     const openAngle = sampleProfile([
-      [0.00, 0.28],
-      [0.35, 0.22],
-      [0.58, 0.30],
-      [0.78, 0.50],
-      [0.92, 0.56],
-      [1.00, 0.58]
+      [0.00, 0.36],
+      [0.35, 0.32],
+      [0.58, 0.44],
+      [0.78, 0.62],
+      [0.92, 0.68],
+      [1.00, 0.70]
     ], v);
     return { y, cx, rx, rz, openAngle };
   };
@@ -654,8 +654,8 @@ export function buildPersonBody() {
       elbow: [-2.295, 0.846, Z0 - 0.220],
       midForearm: [-2.175, 0.818, Z0 - 0.195],
       cuffEnd: [-2.075, 0.802, Z0 - 0.172],
-      shirtCuffEnd: [-2.054, 0.796, Z0 - 0.168],
-      wristEnd: [-2.018, 0.778, Z0 - 0.164],
+      shirtCuffEnd: [-2.044, 0.794, Z0 - 0.168],
+      wristEnd: [-2.014, 0.778, Z0 - 0.164],
       handCenter: [-1.976, 0.768, Z0 - 0.162]
     },
     {
@@ -666,8 +666,8 @@ export function buildPersonBody() {
       elbow: [-2.295, 0.846, Z0 + 0.220],
       midForearm: [-2.175, 0.818, Z0 + 0.205],
       cuffEnd: [-2.075, 0.802, Z0 + 0.185],
-      shirtCuffEnd: [-2.054, 0.796, Z0 + 0.180],
-      wristEnd: [-2.018, 0.778, Z0 + 0.176],
+      shirtCuffEnd: [-2.044, 0.794, Z0 + 0.180],
+      wristEnd: [-2.014, 0.778, Z0 + 0.176],
       handCenter: [-1.976, 0.768, Z0 + 0.174]
     }
   ];
@@ -843,11 +843,12 @@ export function buildPersonBody() {
   }
 
   // Expose portrait-skin synchronization helper using proper sRGB color space so hands match face/neck
+  // Scaled by 0.82 to compensate for bright overhead pendant + key lighting on the tabletop
   root.userData.applySkinColor = (rgb) => {
     if (!Array.isArray(rgb) || rgb.length < 3) return;
-    const r = rgb[0] / 255;
-    const g = rgb[1] / 255;
-    const b = rgb[2] / 255;
+    const r = (rgb[0] / 255) * 0.82;
+    const g = (rgb[1] / 255) * 0.82;
+    const b = (rgb[2] / 255) * 0.82;
     skinMat.color.setRGB(r, g, b, THREE.SRGBColorSpace);
     skinLightMat.color.setRGB(
       Math.min(1, r * 1.03),
@@ -856,9 +857,9 @@ export function buildPersonBody() {
       THREE.SRGBColorSpace
     );
     nailMat.color.setRGB(
-      Math.min(1, r * 1.06 + 0.04),
-      Math.min(1, g * 1.04 + 0.04),
-      Math.min(1, b * 1.03 + 0.04),
+      Math.min(1, r * 1.05 + 0.02),
+      Math.min(1, g * 1.03 + 0.02),
+      Math.min(1, b * 1.02 + 0.02),
       THREE.SRGBColorSpace
     );
   };

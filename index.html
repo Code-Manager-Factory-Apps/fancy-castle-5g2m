@@ -23,10 +23,17 @@
 
   <header class="hud-header" id="hud-header">
     <div class="title-block">
+      <div class="title-eyebrow">
+        <span class="eyebrow-dot" aria-hidden="true"></span>
+        <span>Interactive WebGL2 · 7-Module Scene</span>
+      </div>
       <h1 id="room-title">Office Room 3D</h1>
-      <p id="room-caption">Person Seated at Pink Laptops · Drag to orbit, scroll to zoom</p>
+      <p id="room-caption">Person seated at dual pink laptops · Drag to orbit, right-drag to pan, scroll to zoom</p>
     </div>
     <div class="header-actions">
+      <button type="button" id="btn-toggle-info" class="hud-btn" aria-expanded="true" aria-controls="scene-info-card">
+        Scene Guide
+      </button>
       <button type="button" id="btn-toggle-refs" class="hud-btn" aria-expanded="false" aria-controls="ref-panel">
         <span class="btn-dot"></span>
         Reference Photos
@@ -37,6 +44,30 @@
     </div>
   </header>
 
+  <section id="scene-info-card" class="scene-info-card" aria-label="Scene overview and controls">
+    <div class="info-card-header">
+      <span class="info-card-title">Scene Overview</span>
+      <button type="button" id="btn-close-info" class="ref-close" aria-label="Hide scene overview">&times;</button>
+    </div>
+    <p class="info-summary">
+      Full-scale 3D conference room featuring a seated portrait subject in a charcoal-brown blazer and sky-blue shirt working at two rose-gold laptops, alongside an Owl 360° camera, honey-oak table, round meeting nook, and botanical accents.
+    </p>
+    <dl class="info-specs">
+      <div class="info-spec-row">
+        <dt>Subject</dt>
+        <dd>Seated portrait, blazer &amp; open-collar shirt</dd>
+      </div>
+      <div class="info-spec-row">
+        <dt>Workstation</dt>
+        <dd>Dual rose-gold laptops &amp; Owl 360° cam</dd>
+      </div>
+      <div class="info-spec-row">
+        <dt>Shortcuts</dt>
+        <dd>Keys 1–7 cameras · S / C / W shading · R refs</dd>
+      </div>
+    </dl>
+  </section>
+
   <aside id="ref-panel" class="ref-panel is-collapsed" aria-hidden="true">
     <div class="ref-panel-header">
       <span>Reference Photos</span>
@@ -45,11 +76,17 @@
     <div class="ref-grid">
       <figure class="ref-card">
         <img src="./assets/room-ref.jpg" alt="Office conference room reference photo" loading="lazy">
-        <figcaption>Room Photo</figcaption>
+        <figcaption>
+          <strong>Room Photo</strong>
+          <span>Honey-oak table, pink laptops &amp; wall mural</span>
+        </figcaption>
       </figure>
       <figure class="ref-card">
         <img src="./assets/portrait.jpg" alt="Portrait subject reference photo" loading="lazy">
-        <figcaption>Portrait Subject</figcaption>
+        <figcaption>
+          <strong>Portrait Subject</strong>
+          <span>Dark brown hair, short beard &amp; blazer</span>
+        </figcaption>
       </figure>
     </div>
   </aside>

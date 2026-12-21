@@ -69,7 +69,27 @@ body {
   border-radius: var(--radius);
   padding: 10px 16px;
   box-shadow: var(--shadow);
-  max-width: min(460px, 60vw);
+  max-width: min(500px, 56vw);
+}
+
+.title-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.66rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--accent);
+  margin-bottom: 3px;
+}
+
+.eyebrow-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 8px rgba(228, 150, 168, 0.75);
 }
 
 .title-block h1 {
@@ -227,10 +247,99 @@ body {
 }
 
 .ref-card figcaption {
-  padding: 5px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 7px 8px;
   font-size: 0.72rem;
   color: var(--text-muted);
-  text-align: center;
+  text-align: left;
+  line-height: 1.3;
+}
+
+.ref-card figcaption strong {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.ref-card figcaption span {
+  font-size: 0.67rem;
+  color: var(--text-muted);
+}
+
+/* Scene Overview Card */
+.scene-info-card {
+  position: fixed;
+  top: 94px;
+  left: max(12px, env(safe-area-inset-left));
+  z-index: 18;
+  width: min(292px, calc(100vw - 24px));
+  background: var(--surface);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px 14px;
+  box-shadow: var(--shadow);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.scene-info-card.is-collapsed {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-8px) scale(0.98);
+}
+
+.info-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+
+.info-card-title {
+  font-size: 0.76rem;
+  font-weight: 650;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--accent);
+}
+
+.info-summary {
+  margin: 0 0 10px;
+  font-size: 0.75rem;
+  line-height: 1.45;
+  color: var(--text-muted);
+}
+
+.info-specs {
+  margin: 0;
+  padding-top: 8px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.info-spec-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 0.71rem;
+  line-height: 1.35;
+}
+
+.info-spec-row dt {
+  color: var(--text);
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+.info-spec-row dd {
+  margin: 0;
+  color: var(--text-muted);
+  text-align: right;
 }
 
 /* Bottom Control Dock */
@@ -401,7 +510,12 @@ body {
   }
 
   .ref-panel {
-    top: 118px;
+    top: 126px;
+  }
+
+  .scene-info-card {
+    top: 126px;
+    width: calc(100vw - 24px);
   }
 
   .hud-dock {
