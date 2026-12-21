@@ -692,9 +692,9 @@ async function loadSceneModules() {
           group.name = spec.expectedGroup;
         }
         if (spec.isHead) {
-          group.position.set(-2.40, 1.095, 0.75);
+          group.position.set(-2.40, 1.102, 0.75);
           group.rotation.set(0.02, Math.PI / 2, 0);
-          group.scale.set(1.24, 0.92, 1.08);
+          group.scale.set(0.96, 0.78, 0.86);
           headGroup = group;
         }
         if (spec.isBody) {

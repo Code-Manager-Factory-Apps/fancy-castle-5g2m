@@ -35,57 +35,57 @@ function hash2(x, y) {
  * align precisely with the sculpted 3D head mesh.
  */
 function headProfileAtY(y) {
-  const crownT = smoothstep(0.215, 0.305, y);
+  const crownT = smoothstep(0.205, 0.295, y);
   const crownScale = Math.sqrt(Math.max(0, 1 - crownT * crownT));
 
-  // Local coordinates account for main.js scale(1.24, 0.92, 1.08) so world dimensions
-  // are anatomically accurate: neck ~10.4 cm wide (narrower than head), head ~15.5 cm wide.
+  // Local coordinates account for main.js scale(0.96, 0.78, 0.86) so world dimensions
+  // are anatomically accurate: neck ~9.2 cm wide (narrower than head), head ~11.9 cm wide.
   let rx;
   if (y < 0.0) {
     const t = smoothstep(-0.055, 0.0, y);
-    rx = 0.048 * (1 - t) + 0.042 * t;
-  } else if (y < 0.050) {
-    rx = 0.042;
+    rx = 0.050 * (1 - t) + 0.048 * t;
+  } else if (y < 0.064) {
+    rx = 0.048;
   } else if (y < 0.095) {
-    const t = smoothstep(0.050, 0.095, y);
-    rx = 0.042 * (1 - t) + 0.054 * t;
-  } else if (y < 0.185) {
-    const t = smoothstep(0.095, 0.185, y);
-    rx = 0.054 * (1 - t) + 0.0625 * t;
+    const t = smoothstep(0.064, 0.095, y);
+    rx = 0.048 * (1 - t) + 0.055 * t;
+  } else if (y < 0.175) {
+    const t = smoothstep(0.095, 0.175, y);
+    rx = 0.055 * (1 - t) + 0.062 * t;
   } else {
-    rx = 0.0625 * crownScale;
+    rx = 0.062 * crownScale;
   }
 
   let zFront;
   if (y < 0.0) {
     const t = smoothstep(-0.055, 0.0, y);
-    zFront = 0.052 * (1 - t) + 0.050 * t;
-  } else if (y < 0.046) {
-    zFront = 0.050;
-  } else if (y < 0.095) {
-    // Smooth submental curve from throat up into chin
-    const t = smoothstep(0.046, 0.095, y);
-    zFront = 0.050 * (1 - t) + 0.088 * t;
+    zFront = 0.055 * (1 - t) + 0.054 * t;
+  } else if (y < 0.064) {
+    zFront = 0.054;
+  } else if (y < 0.092) {
+    // Crisp submental curve from throat up into chin right at beard's lower edge
+    const t = smoothstep(0.064, 0.092, y);
+    zFront = 0.054 * (1 - t) + 0.086 * t;
   } else if (y < 0.195) {
-    const tMouth = smoothstep(0.095, 0.125, y);
+    const tMouth = smoothstep(0.092, 0.125, y);
     const tBrow = smoothstep(0.125, 0.195, y);
-    zFront = 0.088 * (1 - tMouth) + 0.092 * tMouth + 0.003 * tBrow;
+    zFront = 0.086 * (1 - tMouth) + 0.091 * tMouth + 0.003 * tBrow;
   } else {
-    const tForehead = smoothstep(0.195, 0.245, y);
-    const baseFront = 0.095 * (1 - tForehead) + 0.088 * tForehead;
+    const tForehead = smoothstep(0.195, 0.240, y);
+    const baseFront = 0.094 * (1 - tForehead) + 0.086 * tForehead;
     zFront = baseFront * crownScale;
   }
 
   let zBack;
   if (y < 0.0) {
     const t = smoothstep(-0.055, 0.0, y);
-    zBack = -0.052 * (1 - t) + -0.050 * t;
-  } else if (y < 0.052) {
-    zBack = -0.050;
-  } else if (y < 0.190) {
+    zBack = -0.055 * (1 - t) + -0.054 * t;
+  } else if (y < 0.060) {
+    zBack = -0.054;
+  } else if (y < 0.185) {
     // Smooth occipital transition from nape to back of skull
-    const t = smoothstep(0.052, 0.190, y);
-    zBack = -0.050 * (1 - t) + -0.090 * t;
+    const t = smoothstep(0.060, 0.185, y);
+    zBack = -0.054 * (1 - t) + -0.090 * t;
   } else {
     zBack = -0.090 * crownScale;
   }
@@ -108,7 +108,7 @@ function createHeadGeometry() {
   const segU = 128;
   const segV = 96;
   const yMin = -0.055;
-  const yMax = 0.305;
+  const yMax = 0.295;
 
   const positions = [];
   const uvs = [];
@@ -426,20 +426,19 @@ function buildPortraitTextures() {
 
         fCtx.drawImage(img, drawX, drawY, drawW, drawH);
 
-        // Tight frontal-face feathered oval mask: keeps ONLY forehead, brows, eyes, nose, front cheeks,
-        // lips, and front beard from portrait.jpg, feathering smoothly into warm even skin BEFORE temples/jaw sides
-        // so portrait hair & dark gray background never smear onto the sides of the head.
+        // Frontal-face feathered oval mask sized so the portrait face fills from cheek-to-cheek,
+        // hairline-to-beard, leaving only a thin ~5-8 mm skin margin at the sides before ears/hair.
         fCtx.globalCompositeOperation = 'destination-in';
-        const maskGrad = fCtx.createRadialGradient(512, 430, 116, 512, 430, 132);
+        const maskGrad = fCtx.createRadialGradient(512, 415, 134, 512, 415, 154);
         maskGrad.addColorStop(0, 'rgba(255,255,255,1)');
-        maskGrad.addColorStop(0.90, 'rgba(255,255,255,0.98)');
-        maskGrad.addColorStop(0.98, 'rgba(255,255,255,0.45)');
+        maskGrad.addColorStop(0.88, 'rgba(255,255,255,0.98)');
+        maskGrad.addColorStop(0.97, 'rgba(255,255,255,0.45)');
         maskGrad.addColorStop(1, 'rgba(255,255,255,0)');
 
         fCtx.save();
-        fCtx.translate(512, 430);
-        fCtx.scale(0.96, 1.32);
-        fCtx.translate(-512, -430);
+        fCtx.translate(512, 415);
+        fCtx.scale(0.99, 1.32);
+        fCtx.translate(-512, -415);
         fCtx.fillStyle = maskGrad;
         fCtx.fillRect(0, 0, size, size);
         fCtx.restore();
@@ -546,9 +545,9 @@ function buildEars(skinMat) {
     lobe.castShadow = true;
     ear.add(lobe);
 
-    // Compensate for main.js head scale (1.24, 0.92, 1.08) so ears remain true-to-proportion
-    ear.scale.set(side / 1.24, 1 / 0.92, 1 / 1.08);
-    ear.position.set(side * 0.0615, 0.165, -0.006);
+    // Compensate for main.js head scale (0.96, 0.78, 0.86) so ears remain natural-sized and tucked flush
+    ear.scale.set((side * 0.90) / 0.96, 0.90 / 0.78, 0.90 / 0.86);
+    ear.position.set(side * 0.0595, 0.162, -0.006);
     ear.rotation.set(0.04, side * 0.22, side * -0.04);
     group.add(ear);
   }
@@ -697,26 +696,26 @@ function buildHair() {
       const sinT = Math.sin(theta);
       const cosT = Math.cos(theta);
 
-      // Exact anatomical hairline: high across forehead (leaving forehead clearly visible),
+      // Exact anatomical hairline: meets the top of the portrait forehead directly,
       // arching neatly above ears, and descending to the nape at back.
       const frontBlend = smoothstep(-0.08, 0.35, cosT);
       const backBlend = smoothstep(0.05, -0.45, cosT);
-      const bangDip = 0.008 * smoothstep(-0.25, 0.60, sinT);
-      const partNotch = 0.007 * gaussian(sinT + 0.50, 0, 0.20, 1);
-      const foreheadHairline = 0.246 - bangDip + partNotch;
-      const earArch = 0.198;
-      const napeHairline = 0.108;
+      const bangDip = 0.007 * smoothstep(-0.25, 0.60, sinT);
+      const partNotch = 0.006 * gaussian(sinT + 0.50, 0, 0.20, 1);
+      const foreheadHairline = 0.228 - bangDip + partNotch;
+      const earArch = 0.190;
+      const napeHairline = 0.102;
 
       let hairlineY = earArch * (1 - frontBlend) + foreheadHairline * frontBlend;
       hairlineY = hairlineY * (1 - backBlend) + napeHairline * backBlend;
 
-      // Parameterize strictly from hairlineY up to crown (0.308)
-      const y = hairlineY + vNorm * (0.308 - hairlineY);
-      const { rx, zFront, zBack } = headProfileAtY(Math.min(y, 0.304));
+      // Parameterize strictly from hairlineY up to crown (0.298)
+      const y = hairlineY + vNorm * (0.298 - hairlineY);
+      const { rx, zFront, zBack } = headProfileAtY(Math.min(y, 0.294));
 
       // Tuck slightly inside the scalp at the hairline (vNorm = 0) so there is ZERO gap above the skull
       const edgeTuck = smoothstep(0.0, 0.25, vNorm);
-      const thickness = -0.0022 + 0.0068 * edgeTuck;
+      const thickness = -0.0022 + 0.0060 * edgeTuck;
       const crownPinch = smoothstep(0.90, 1.0, vNorm);
       const effThick = thickness * (1 - 0.45 * crownPinch);
 
@@ -728,11 +727,11 @@ function buildHair() {
       let z = cosT >= 0 ? capFront * cosT : -capBack * cosT;
 
       // Swept volume on top-left (+X side) and side part groove on his right (x = -0.032)
-      const partGroove = gaussian(x + 0.032, y - 0.274, 0.009, 0.032);
-      const crestVolume = gaussian(x - 0.012, y - 0.280, 0.040, 0.026);
-      const lift = (0.0075 * crestVolume - 0.0032 * partGroove) * edgeTuck;
+      const partGroove = gaussian(x + 0.032, y - 0.264, 0.009, 0.030);
+      const crestVolume = gaussian(x - 0.012, y - 0.270, 0.038, 0.024);
+      const lift = (0.0062 * crestVolume - 0.0028 * partGroove) * edgeTuck;
 
-      positions.push(x, y + lift, z + 0.002 * crestVolume * edgeTuck);
+      positions.push(x, y + lift, z + 0.0018 * crestVolume * edgeTuck);
       uvs.push(uNorm * 3, vNorm * 2);
     }
   }
@@ -761,48 +760,48 @@ function buildHair() {
 
   // 2. Swept front bangs & top-crest 3D strands (hugging the hair cap, sweeping from side part x=-0.032 toward +X)
   const frontSweeps = [
-    [[-0.034, 0.258, 0.062], [-0.010, 0.264, 0.080], [0.018, 0.256, 0.080], [0.045, 0.242, 0.060]],
-    [[-0.032, 0.270, 0.050], [-0.005, 0.278, 0.070], [0.024, 0.270, 0.072], [0.052, 0.252, 0.050]],
-    [[-0.030, 0.282, 0.032], [0.002, 0.290, 0.054], [0.032, 0.282, 0.056], [0.056, 0.258, 0.034]],
-    [[-0.028, 0.292, 0.010], [0.005, 0.300, 0.032], [0.035, 0.292, 0.036], [0.059, 0.262, 0.014]],
-    [[-0.026, 0.296, -0.014], [0.006, 0.302, 0.004], [0.036, 0.292, 0.010], [0.060, 0.260, -0.010]]
+    [[-0.034, 0.240, 0.062], [-0.010, 0.246, 0.080], [0.018, 0.238, 0.078], [0.044, 0.224, 0.058]],
+    [[-0.032, 0.252, 0.050], [-0.005, 0.260, 0.068], [0.024, 0.252, 0.070], [0.050, 0.234, 0.048]],
+    [[-0.030, 0.266, 0.032], [0.002, 0.274, 0.052], [0.030, 0.266, 0.054], [0.054, 0.242, 0.032]],
+    [[-0.028, 0.278, 0.010], [0.005, 0.286, 0.030], [0.034, 0.278, 0.034], [0.056, 0.248, 0.012]],
+    [[-0.026, 0.284, -0.014], [0.006, 0.290, 0.004], [0.034, 0.280, 0.008], [0.057, 0.248, -0.010]]
   ];
   for (const pts of frontSweeps) {
     const curve = new THREE.CatmullRomCurve3(pts.map((p) => new THREE.Vector3(...p)));
-    group.add(createTaperedStrand(curve, 18, 0.0052, 0.0072, 0.0028, hairMat));
+    group.add(createTaperedStrand(curve, 18, 0.0048, 0.0066, 0.0026, hairMat));
   }
 
   // 3. Right-side locks (hugging temples & sweeping neatly above ear)
   const rightSideLocks = [
-    [[-0.038, 0.260, 0.042], [-0.052, 0.242, 0.034], [-0.058, 0.220, 0.018]],
-    [[-0.040, 0.270, 0.018], [-0.056, 0.250, 0.012], [-0.060, 0.222, -0.002]],
-    [[-0.038, 0.278, -0.008], [-0.054, 0.252, -0.018], [-0.060, 0.218, -0.030], [-0.056, 0.180, -0.042]]
+    [[-0.038, 0.242, 0.040], [-0.051, 0.226, 0.032], [-0.057, 0.208, 0.016]],
+    [[-0.040, 0.254, 0.016], [-0.055, 0.234, 0.010], [-0.059, 0.210, -0.002]],
+    [[-0.038, 0.262, -0.008], [-0.053, 0.238, -0.018], [-0.059, 0.206, -0.030], [-0.055, 0.172, -0.042]]
   ];
   for (const pts of rightSideLocks) {
     const curve = new THREE.CatmullRomCurve3(pts.map((p) => new THREE.Vector3(...p)));
-    group.add(createTaperedStrand(curve, 16, 0.0045, 0.0062, 0.0025, hairMat));
+    group.add(createTaperedStrand(curve, 16, 0.0042, 0.0058, 0.0024, hairMat));
   }
 
   // 4. Left-side temple locks (+X side, hugging close above ear)
   const leftSideLocks = [
-    [[0.048, 0.244, 0.038], [0.056, 0.226, 0.026], [0.058, 0.208, 0.012]],
-    [[0.052, 0.248, 0.014], [0.060, 0.228, 0.006], [0.060, 0.206, -0.008]],
-    [[0.052, 0.248, -0.016], [0.060, 0.220, -0.026], [0.058, 0.184, -0.040], [0.052, 0.150, -0.048]]
+    [[0.046, 0.228, 0.036], [0.055, 0.212, 0.024], [0.057, 0.196, 0.010]],
+    [[0.050, 0.234, 0.014], [0.058, 0.216, 0.006], [0.059, 0.196, -0.008]],
+    [[0.050, 0.234, -0.016], [0.058, 0.208, -0.026], [0.057, 0.176, -0.040], [0.051, 0.144, -0.048]]
   ];
   for (const pts of leftSideLocks) {
     const curve = new THREE.CatmullRomCurve3(pts.map((p) => new THREE.Vector3(...p)));
-    group.add(createTaperedStrand(curve, 16, 0.0052, 0.0072, 0.0028, hairMat));
+    group.add(createTaperedStrand(curve, 16, 0.0048, 0.0066, 0.0026, hairMat));
   }
 
   // 5. Back crown & nape locks
   const backLocks = [
-    [[-0.026, 0.282, -0.044], [-0.036, 0.236, -0.076], [-0.034, 0.176, -0.088], [-0.026, 0.114, -0.068]],
-    [[0.0, 0.288, -0.048], [0.0, 0.240, -0.082], [0.0, 0.178, -0.092], [0.0, 0.110, -0.070]],
-    [[0.026, 0.282, -0.044], [0.036, 0.236, -0.076], [0.034, 0.176, -0.088], [0.026, 0.114, -0.068]]
+    [[-0.026, 0.270, -0.044], [-0.036, 0.226, -0.076], [-0.034, 0.168, -0.086], [-0.026, 0.106, -0.068]],
+    [[0.0, 0.276, -0.048], [0.0, 0.230, -0.082], [0.0, 0.170, -0.090], [0.0, 0.102, -0.070]],
+    [[0.026, 0.270, -0.044], [0.036, 0.226, -0.076], [0.034, 0.168, -0.086], [0.026, 0.106, -0.068]]
   ];
   for (const pts of backLocks) {
     const curve = new THREE.CatmullRomCurve3(pts.map((p) => new THREE.Vector3(...p)));
-    group.add(createTaperedStrand(curve, 18, 0.007, 0.0095, 0.004, hairMat));
+    group.add(createTaperedStrand(curve, 18, 0.0065, 0.009, 0.0038, hairMat));
   }
 
   return group;
