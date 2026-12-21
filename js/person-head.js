@@ -41,11 +41,9 @@ function headProfileAtY(y) {
   // Local coordinates account for main.js scale(0.96, 0.78, 0.86) so world dimensions
   // are anatomically accurate: neck ~9.2 cm wide (narrower than head), head ~11.9 cm wide.
   let rx;
-  if (y < 0.0) {
-    const t = smoothstep(-0.055, 0.0, y);
-    rx = 0.050 * (1 - t) + 0.048 * t;
-  } else if (y < 0.064) {
-    rx = 0.048;
+  if (y < 0.064) {
+    const t = smoothstep(0.0, 0.064, y);
+    rx = 0.037 * (1 - t) + 0.048 * t;
   } else if (y < 0.095) {
     const t = smoothstep(0.064, 0.095, y);
     rx = 0.048 * (1 - t) + 0.055 * t;
@@ -57,11 +55,9 @@ function headProfileAtY(y) {
   }
 
   let zFront;
-  if (y < 0.0) {
-    const t = smoothstep(-0.055, 0.0, y);
-    zFront = 0.055 * (1 - t) + 0.054 * t;
-  } else if (y < 0.064) {
-    zFront = 0.054;
+  if (y < 0.060) {
+    const t = smoothstep(0.0, 0.060, y);
+    zFront = 0.043 * (1 - t) + 0.054 * t;
   } else if (y < 0.092) {
     // Crisp submental curve from throat up into chin right at beard's lower edge
     const t = smoothstep(0.064, 0.092, y);
@@ -77,11 +73,9 @@ function headProfileAtY(y) {
   }
 
   let zBack;
-  if (y < 0.0) {
-    const t = smoothstep(-0.055, 0.0, y);
-    zBack = -0.055 * (1 - t) + -0.054 * t;
-  } else if (y < 0.060) {
-    zBack = -0.054;
+  if (y < 0.060) {
+    const t = smoothstep(0.0, 0.060, y);
+    zBack = -0.043 * (1 - t) + -0.054 * t;
   } else if (y < 0.185) {
     // Smooth occipital transition from nape to back of skull
     const t = smoothstep(0.060, 0.185, y);
@@ -107,7 +101,7 @@ function headProfileAtY(y) {
 function createHeadGeometry() {
   const segU = 128;
   const segV = 96;
-  const yMin = -0.055;
+  const yMin = -0.035;
   const yMax = 0.295;
 
   const positions = [];

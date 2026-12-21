@@ -183,9 +183,8 @@ export function buildRoomShell() {
     }
     cylinder(`${label} pull chain`, 0.005, 0.005, 0.42, [x + width * 0.43, bottomY + 0.22, -3.515], mats.trim, 7);
   }
-  rollerBlind('Left half grey roller blind', -1.02, 2.48, 1.98);
-  rollerBlind('Center grey roller blind', 0.95, 1.39, 1.82);
-  rollerBlind('Right half grey roller blind', 2.33, 1.56, 1.66);
+  rollerBlind('Left half grey roller blind', -0.91, 2.67, 1.98);
+  rollerBlind('Right half grey roller blind', 1.76, 2.67, 1.66);
 
   // Layered courtyard planting: trunks plus individually shaded leaf clusters read as dusk greenery.
   function exteriorTree(name, x, z, height, spread, seed) {

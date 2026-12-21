@@ -451,7 +451,7 @@ export function buildPersonBody() {
         const sinT = Math.sin(theta);
 
         const frontFactor = smoothstep(-0.15, 0.92, cosT);
-        const foldHeight = lerp(0.024, 0.044, frontFactor);
+        const foldHeight = lerp(0.016, 0.025, frontFactor);
 
         const yTop = lerp(1.136, 1.124, frontFactor);
         let y;
@@ -462,8 +462,8 @@ export function buildPersonBody() {
           // Inner collar stand hugging the base of the neck
           const tStand = v / 0.28;
           y = lerp(1.112, yTop, tStand);
-          const standRx = lerp(0.054, 0.058, tStand);
-          const standRz = lerp(0.056, 0.060, tStand);
+          const standRx = lerp(0.040, 0.044, tStand);
+          const standRz = lerp(0.044, 0.048, tStand);
           x = -2.400 + standRx * cosT;
           z = Z0 + standRz * sinT;
         } else {
@@ -472,10 +472,10 @@ export function buildPersonBody() {
           const leafEase = smoothstep(0, 1, tLeaf);
           y = lerp(yTop, yTop - foldHeight, tLeaf);
           const prof = shirtProfile(y);
-          const neckRx = 0.059;
-          const neckRz = 0.061;
-          const targetRx = Math.max(neckRx + 0.004, prof.rx + 0.003);
-          const targetRz = Math.max(neckRz + 0.004, prof.rz + 0.003);
+          const neckRx = 0.045;
+          const neckRz = 0.049;
+          const targetRx = neckRx + (Math.max(neckRx + 0.004, prof.rx + 0.003) - neckRx) * 0.58;
+          const targetRz = neckRz + (Math.max(neckRz + 0.004, prof.rz + 0.003) - neckRz) * 0.58;
           const rx = lerp(neckRx, targetRx, leafEase);
           const rz = lerp(neckRz, targetRz, leafEase);
           const cx = lerp(-2.400, prof.cx, leafEase);
