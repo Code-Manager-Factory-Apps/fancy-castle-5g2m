@@ -278,8 +278,9 @@ export function buildPersonBody() {
     side: THREE.DoubleSide
   });
   const shirtCollarMat = new THREE.MeshStandardMaterial({
-    color: 0x9cd2fa,
-    roughness: 0.72,
+    color: 0xffffff,
+    map: shirtTex,
+    roughness: 0.74,
     metalness: 0.0,
     side: THREE.DoubleSide
   });
@@ -430,16 +431,16 @@ export function buildPersonBody() {
     btn.position.set(cx + rx + 0.0046, y, Z0);
   }
 
-  // Sculpted 3D Open Spread Shirt Collar snugly cradling the neck & opening in front V
+  // Sculpted 3D Open Spread Shirt Collar wrapping the neck cleanly with points lying flat on the chest
   {
-    const segU = 40;
-    const segV = 8;
+    const segU = 44;
+    const segV = 10;
     const positions = [];
     const uvs = [];
     const indices = [];
 
-    const thetaStart = 0.50;
-    const thetaEnd = Math.PI * 2 - 0.50;
+    const thetaStart = 0.34;
+    const thetaEnd = Math.PI * 2 - 0.34;
 
     for (let iv = 0; iv <= segV; iv++) {
       const v = iv / segV;
@@ -450,20 +451,40 @@ export function buildPersonBody() {
         const sinT = Math.sin(theta);
 
         const frontFactor = smoothstep(-0.15, 0.92, cosT);
-        const foldHeight = lerp(0.032, 0.068, frontFactor);
-        const flareOut = lerp(0.008, 0.024, frontFactor);
+        const foldHeight = lerp(0.024, 0.044, frontFactor);
 
-        const yTop = lerp(1.148, 1.144, frontFactor);
-        const y = v < 0.25
-          ? lerp(1.116, yTop, v / 0.25)
-          : lerp(yTop, yTop - foldHeight, (v - 0.25) / 0.75);
+        const yTop = lerp(1.136, 1.124, frontFactor);
+        let y;
+        let x;
+        let z;
 
-        const baseRx = 0.060 + flareOut * smoothstep(0.15, 1.0, v);
-        const baseRz = 0.063 + flareOut * 1.05 * smoothstep(0.15, 1.0, v);
-        const spreadZ = Math.sign(sinT) * 0.012 * frontFactor * Math.pow(v, 1.5);
+        if (v <= 0.28) {
+          // Inner collar stand hugging the base of the neck
+          const tStand = v / 0.28;
+          y = lerp(1.112, yTop, tStand);
+          const standRx = lerp(0.054, 0.058, tStand);
+          const standRz = lerp(0.056, 0.060, tStand);
+          x = -2.400 + standRx * cosT;
+          z = Z0 + standRz * sinT;
+        } else {
+          // Outer collar leaf folding down and lying flat onto the upper shirt chest
+          const tLeaf = (v - 0.28) / 0.72;
+          const leafEase = smoothstep(0, 1, tLeaf);
+          y = lerp(yTop, yTop - foldHeight, tLeaf);
+          const prof = shirtProfile(y);
+          const neckRx = 0.059;
+          const neckRz = 0.061;
+          const targetRx = Math.max(neckRx + 0.004, prof.rx + 0.003);
+          const targetRz = Math.max(neckRz + 0.004, prof.rz + 0.003);
+          const rx = lerp(neckRx, targetRx, leafEase);
+          const rz = lerp(neckRz, targetRz, leafEase);
+          const cx = lerp(-2.400, prof.cx, leafEase);
+          // Slight natural collar point tuck toward center-front without flaring out
+          const pointTuck = Math.sign(sinT) * 0.004 * frontFactor * leafEase;
+          x = cx + rx * cosT;
+          z = Z0 + rz * sinT + pointTuck;
+        }
 
-        const x = -2.400 + baseRx * cosT;
-        const z = Z0 + baseRz * sinT + spreadZ;
         positions.push(x, y, z);
         uvs.push(u * 2, v);
       }

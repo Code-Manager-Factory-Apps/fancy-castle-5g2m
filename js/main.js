@@ -132,6 +132,8 @@ const toastEl = document.getElementById('toast');
 const btnToggleInfo = document.getElementById('btn-toggle-info');
 const btnCloseInfo = document.getElementById('btn-close-info');
 const sceneInfoCard = document.getElementById('scene-info-card');
+const sceneStatsValue = document.getElementById('scene-stats-value');
+const zoneButtons = Array.from(document.querySelectorAll('.zone-item[data-focus-preset]'));
 const btnToggleRefs = document.getElementById('btn-toggle-refs');
 const btnCloseRefs = document.getElementById('btn-close-refs');
 const refPanel = document.getElementById('ref-panel');
@@ -406,6 +408,9 @@ function setCameraPreset(presetName, immediate = false) {
   for (const btn of presetButtons) {
     btn.classList.toggle('is-active', btn.dataset.preset === presetName);
   }
+  for (const btn of zoneButtons) {
+    btn.classList.toggle('is-active', btn.dataset.focusPreset === presetName);
+  }
 
   if (immediate) {
     camAnim = null;
@@ -622,6 +627,9 @@ window.addEventListener('keydown', (e) => {
 for (const btn of presetButtons) {
   btn.addEventListener('click', () => setCameraPreset(btn.dataset.preset));
 }
+for (const btn of zoneButtons) {
+  btn.addEventListener('click', () => setCameraPreset(btn.dataset.focusPreset));
+}
 for (const btn of shadingButtons) {
   btn.addEventListener('click', () => setShadingMode(btn.dataset.shading));
 }
@@ -724,9 +732,13 @@ async function loadSceneModules() {
     sceneState.errors.push('PersonHead missing portrait readiness promise');
   }
 
+  let meshCount = 0;
   sceneRoot.traverse((obj) => {
-    if (obj.isMesh && !obj.userData.__origMaterial) {
-      obj.userData.__origMaterial = obj.material;
+    if (obj.isMesh) {
+      meshCount += 1;
+      if (!obj.userData.__origMaterial) {
+        obj.userData.__origMaterial = obj.material;
+      }
     }
   });
 
@@ -739,6 +751,9 @@ async function loadSceneModules() {
 
   if (!completeness.ok) {
     sceneState.ready = false;
+    if (sceneStatsValue) {
+      sceneStatsValue.textContent = 'Incomplete · Export locked';
+    }
     const issues = [
       ...completeness.errors,
       ...(completeness.missingGroups.length ? [`Missing groups: ${completeness.missingGroups.join(', ')}`] : [])
@@ -747,6 +762,9 @@ async function loadSceneModules() {
     return;
   }
 
+  if (sceneStatsValue) {
+    sceneStatsValue.textContent = `${sceneState.loadedGroups.size} Groups · ${meshCount} Meshes`;
+  }
   btnExportGlb.disabled = false;
   loadingOverlay.classList.add('is-hidden');
 }

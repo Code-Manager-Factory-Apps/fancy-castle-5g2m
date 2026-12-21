@@ -46,24 +46,49 @@
 
   <section id="scene-info-card" class="scene-info-card" aria-label="Scene overview and controls">
     <div class="info-card-header">
-      <span class="info-card-title">Scene Overview</span>
+      <span class="info-card-title">Scene Guide &amp; Breakdown</span>
       <button type="button" id="btn-close-info" class="ref-close" aria-label="Hide scene overview">&times;</button>
     </div>
     <p class="info-summary">
-      Full-scale 3D conference room featuring a seated portrait subject in a charcoal-brown blazer and sky-blue shirt working at two rose-gold laptops, alongside an Owl 360° camera, honey-oak table, round meeting nook, and botanical accents.
+      Full-scale 6.4 m &times; 7.2 m interactive WebGL2 office conference room featuring a seated portrait subject in a charcoal-brown blazer and sky-blue shirt working at dual rose-gold laptops, alongside a Meeting Owl 360&deg; camera, honey-oak table, round meeting nook, and botanical planters.
     </p>
+
+    <div class="info-section-label">Explore Scene Zones</div>
+    <div class="zone-list" role="group" aria-label="Focus camera on scene zone">
+      <button type="button" class="zone-item" data-focus-preset="person-3q">
+        <span class="zone-title">Seated Portrait Subject</span>
+        <span class="zone-desc">Smooth sculpted head with sampled portrait skin &amp; hair textures, short beard, charcoal-brown blazer, and open-collar sky-blue shirt.</span>
+      </button>
+      <button type="button" class="zone-item is-active" data-focus-preset="photo">
+        <span class="zone-title">Dual Pink Laptops &amp; Owl 360&deg;</span>
+        <span class="zone-desc">Two rose-gold laptops with lit IDE screens, central 360&deg; conference camera, matte white water bottle, and table accessories.</span>
+      </button>
+      <button type="button" class="zone-item" data-focus-preset="room-3q">
+        <span class="zone-title">Conference &amp; Meeting Nook</span>
+        <span class="zone-desc">Honey-oak main table with ergonomic black mesh chairs, secondary round table, white chairs, lush potted plants, and blue-grey wall mural.</span>
+      </button>
+      <button type="button" class="zone-item" data-focus-preset="top">
+        <span class="zone-title">Architecture &amp; Lighting Rig</span>
+        <span class="zone-desc">Hardwood plank flooring, glass corridor partition, split AC unit, acoustic ceiling grid, and three warm pendant globes with cool dusk fill.</span>
+      </button>
+    </div>
+
     <dl class="info-specs">
       <div class="info-spec-row">
-        <dt>Subject</dt>
-        <dd>Seated portrait, blazer &amp; open-collar shirt</dd>
+        <dt>Dimensions</dt>
+        <dd>6.40 m &times; 7.20 m &times; 2.89 m</dd>
       </div>
       <div class="info-spec-row">
-        <dt>Workstation</dt>
-        <dd>Dual rose-gold laptops &amp; Owl 360° cam</dd>
+        <dt>Rendering</dt>
+        <dd>ACES Filmic &middot; PMREM &middot; PCF Soft Shadows</dd>
+      </div>
+      <div class="info-spec-row">
+        <dt>Scene Graph</dt>
+        <dd id="scene-stats-value">7 Modules &middot; Loading&hellip;</dd>
       </div>
       <div class="info-spec-row">
         <dt>Shortcuts</dt>
-        <dd>Keys 1–7 cameras · S / C / W shading · R refs</dd>
+        <dd>1&ndash;7 Cameras &middot; S/C/W Shading &middot; R Refs &middot; I Guide</dd>
       </div>
     </dl>
   </section>
@@ -77,15 +102,15 @@
       <figure class="ref-card">
         <img src="./assets/room-ref.jpg" alt="Office conference room reference photo" loading="lazy">
         <figcaption>
-          <strong>Room Photo</strong>
-          <span>Honey-oak table, pink laptops &amp; wall mural</span>
+          <strong>Room Reference</strong>
+          <span>Honey-oak table, dual pink laptops, Owl cam, mesh chairs &amp; blue-grey wall mural</span>
         </figcaption>
       </figure>
       <figure class="ref-card">
         <img src="./assets/portrait.jpg" alt="Portrait subject reference photo" loading="lazy">
         <figcaption>
           <strong>Portrait Subject</strong>
-          <span>Dark brown hair, short beard &amp; blazer</span>
+          <span>Swept dark-brown hair, short full beard, charcoal-brown blazer &amp; sky-blue shirt</span>
         </figcaption>
       </figure>
     </div>
