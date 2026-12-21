@@ -270,6 +270,7 @@ export function buildPersonBody() {
   const nailMat = new THREE.MeshStandardMaterial({ color: 0xd4a68e, roughness: 0.56, metalness: 0.02 });
 
   const shirtTex = createFabricTexture(0x8ec8f6, 7, 256);
+  const shirtCollarTex = createFabricTexture(0x9bd2fa, 7, 256);
   const shirtMat = new THREE.MeshStandardMaterial({
     color: 0xffffff,
     map: shirtTex,
@@ -279,14 +280,15 @@ export function buildPersonBody() {
   });
   const shirtCollarMat = new THREE.MeshStandardMaterial({
     color: 0xffffff,
-    map: shirtTex,
-    roughness: 0.74,
+    map: shirtCollarTex,
+    roughness: 0.68,
     metalness: 0.0,
     side: THREE.DoubleSide
   });
   const shirtPlacketMat = new THREE.MeshStandardMaterial({
-    color: 0x7cb9ea,
-    roughness: 0.76,
+    color: 0xf6fbff,
+    map: shirtTex,
+    roughness: 0.72,
     metalness: 0.0
   });
 
@@ -331,44 +333,85 @@ export function buildPersonBody() {
   // 1. CONTINUOUS SKY-BLUE DRESS SHIRT TORSO, FLUSH PLACKET, BUTTONS & COLLAR
   // =========================================================================
   const Z0 = 0.75;
+  const V_BOTTOM_Y = 1.042;
+  const COLLAR_SEAM_Y = 1.118;
+  const COLLAR_OPEN_THETA = 0.56;
   const shirtProfile = (y) => {
-    const t = clamp((y - 0.62) / (1.132 - 0.62), 0, 1);
+    const t = clamp((y - 0.62) / (COLLAR_SEAM_Y - 0.62), 0, 1);
     const cx = sampleProfile([[0, -2.435], [0.45, -2.418], [0.80, -2.408], [1.0, -2.400]], t);
-    const rx = sampleProfile([[0, 0.122], [0.45, 0.132], [0.78, 0.118], [0.92, 0.088], [1.0, 0.062]], t);
-    const rz = sampleProfile([[0, 0.162], [0.45, 0.168], [0.78, 0.145], [0.92, 0.098], [1.0, 0.064]], t);
+    const rx = sampleProfile([[0, 0.122], [0.45, 0.132], [0.78, 0.118], [0.90, 0.088], [1.0, 0.043]], t);
+    const rz = sampleProfile([[0, 0.162], [0.45, 0.168], [0.78, 0.145], [0.90, 0.098], [1.0, 0.043]], t);
     return { cx, rx, rz };
   };
 
+  // Smooth throat/upper-chest skin wedge inside the V-opening (synced to portrait skin tone)
+  {
+    const segU = 28;
+    const segV = 14;
+    const positions = [];
+    const indices = [];
+
+    for (let iv = 0; iv <= segV; iv++) {
+      const v = iv / segV;
+      const y = lerp(1.028, 1.112, v);
+      const prof = shirtProfile(y);
+      const neckBlend = smoothstep(1.028, 1.076, y);
+      const rx = lerp(prof.rx - 0.0025, 0.0365, neckBlend);
+      const rz = lerp(prof.rz - 0.0025, 0.0350, neckBlend);
+      const cx = lerp(prof.cx, -2.400, neckBlend);
+
+      for (let iu = 0; iu <= segU; iu++) {
+        const u = iu / segU;
+        const theta = lerp(-1.35, 1.35, u);
+        positions.push(cx + rx * Math.cos(theta), y, Z0 + rz * Math.sin(theta));
+      }
+    }
+
+    const stride = segU + 1;
+    for (let iv = 0; iv < segV; iv++) {
+      for (let iu = 0; iu < segU; iu++) {
+        const a = iv * stride + iu;
+        const b = a + 1;
+        const c = (iv + 1) * stride + iu;
+        const d = c + 1;
+        indices.push(a, d, b, a, c, d);
+      }
+    }
+    const throatGeo = new THREE.BufferGeometry();
+    throatGeo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+    throatGeo.setIndex(indices);
+    throatGeo.computeVertexNormals();
+    addMesh(throatGeo, skinMat, 'ThroatSkinWedge');
+  }
+
   {
     const segU = 48;
-    const segV = 30;
+    const segV = 34;
     const positions = [];
     const uvs = [];
     const indices = [];
 
     for (let iv = 0; iv <= segV; iv++) {
       const v = iv / segV;
-      const y = lerp(0.62, 1.132, v);
+      const y = lerp(0.62, COLLAR_SEAM_Y, v);
       const { cx, rx, rz } = shirtProfile(y);
+
+      // Clean modest V-opening meeting placket at y=1.042 and collar stand at y=1.118
+      const vT = clamp((y - V_BOTTOM_Y) / (COLLAR_SEAM_Y - V_BOTTOM_Y), 0, 1);
+      const openTheta = COLLAR_OPEN_THETA * smoothstep(0, 1, vT);
 
       for (let iu = 0; iu <= segU; iu++) {
         const u = iu / segU;
-        const theta = u * Math.PI * 2; // 0 = +X (front chest)
+        const theta = lerp(openTheta, Math.PI * 2 - openTheta, u);
         const cosT = Math.cos(theta);
         const sinT = Math.sin(theta);
 
-        // Open front V-notch at the top of the shirt exposing the warm throat skin,
-        // and slope shoulders downward inside the blazer so shirt never pokes through blazer!
-        let yAdj = y;
+        // Slope shoulders downward inside the blazer so shirt never pokes through blazer
         const lateral = Math.abs(sinT);
-        yAdj -= 0.048 * smoothstep(0.72, 0.98, v) * Math.pow(lateral, 1.4);
-        if (cosT > 0.45 && y > 1.050) {
-          const frontCenter = smoothstep(0.45, 0.98, cosT);
-          const vDrop = 0.072 * frontCenter * smoothstep(1.050, 1.132, y);
-          yAdj -= vDrop;
-        }
-        // Subtle natural cloth drape ripples across chest
-        const fold = 0.002 * Math.sin(theta * 5 + v * 7) * smoothstep(0.1, 0.8, v);
+        const yAdj = y - 0.036 * smoothstep(0.74, 0.98, v) * Math.pow(lateral, 1.4);
+
+        // Subtle natural cloth drape ripples across chest (damped at center-front behind placket)
+        const fold = 0.0018 * Math.sin(theta * 5 + v * 7) * smoothstep(0.1, 0.8, v) * smoothstep(0.15, 0.55, lateral);
         const x = cx + (rx + fold) * cosT;
         const z = Z0 + (rz + fold) * sinT;
         positions.push(x, yAdj, z);
@@ -383,7 +426,7 @@ export function buildPersonBody() {
         const b = a + 1;
         const c = (iv + 1) * stride + iu;
         const d = c + 1;
-        indices.push(a, b, d, a, d, c);
+        indices.push(a, d, b, a, c, d);
       }
     }
     const shirtGeo = new THREE.BufferGeometry();
@@ -394,25 +437,41 @@ export function buildPersonBody() {
     addMesh(shirtGeo, shirtMat, 'ShirtTorso');
   }
 
-  // Flush tailored shirt placket following exact chest surface contour (never sticks out ahead of buttons)
+  // Tailored vertical button placket (3.3 cm wide) with bevelled stitched edges from V-point to hem
   {
-    const segV = 20;
-    const halfW = 0.015;
+    const segV = 26;
+    const segW = 8;
+    const halfW = 0.0165;
     const positions = [];
     const uvs = [];
     const indices = [];
 
     for (let iv = 0; iv <= segV; iv++) {
       const v = iv / segV;
-      const y = lerp(0.68, 1.062, v);
-      const { cx, rx } = shirtProfile(y);
-      const xFront = cx + rx + 0.0022;
-      positions.push(xFront, y, Z0 - halfW, xFront, y, Z0 + halfW);
-      uvs.push(0, v, 1, v);
+      const y = lerp(0.625, V_BOTTOM_Y + 0.002, v);
+      const { cx, rx, rz } = shirtProfile(y);
+      const topTaper = 1 - smoothstep(0.985, 1.0, v);
+      for (let iw = 0; iw <= segW; iw++) {
+        const w = iw / segW;
+        const zOff = lerp(-halfW, halfW, w);
+        const sinT = clamp(zOff / rz, -0.5, 0.5);
+        const cosT = Math.sqrt(Math.max(0, 1 - sinT * sinT));
+        // Tuck left/right edges into shirt surface so there is no floating gap, with crisp raised placket face
+        const edgeBevel = iw === 0 || iw === segW ? 0.0002 : 0.0028 * topTaper + 0.0003;
+        const xFront = cx + (rx + edgeBevel) * cosT;
+        positions.push(xFront, y, Z0 + zOff);
+        uvs.push(w, v * 3);
+      }
     }
+    const stride = segW + 1;
     for (let iv = 0; iv < segV; iv++) {
-      const a = iv * 2;
-      indices.push(a, a + 2, a + 3, a, a + 3, a + 1);
+      for (let iw = 0; iw < segW; iw++) {
+        const a = iv * stride + iw;
+        const b = a + 1;
+        const c = (iv + 1) * stride + iw;
+        const d = c + 1;
+        indices.push(a, c, d, a, d, b);
+      }
     }
     const pGeo = new THREE.BufferGeometry();
     pGeo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
@@ -422,91 +481,126 @@ export function buildPersonBody() {
     addMesh(pGeo, shirtPlacketMat, 'ShirtFrontPlacket');
   }
 
-  // Four crisp dark buttons clearly proud IN FRONT OF the placket (matching portrait.jpg)
-  for (const y of [1.052, 0.992, 0.930, 0.868]) {
+  // Four small dark buttons seated flush along the placket (first just below V-point)
+  for (const y of [1.026, 0.962, 0.898, 0.834]) {
     const { cx, rx } = shirtProfile(y);
-    const btnGeo = new THREE.CylinderGeometry(0.0052, 0.0052, 0.0026, 16);
+    const btnGeo = new THREE.CylinderGeometry(0.0045, 0.0045, 0.0024, 16);
     btnGeo.rotateZ(Math.PI / 2);
     const btn = addMesh(btnGeo, buttonMat, `ShirtButton_${Math.round(y * 1000)}`);
-    btn.position.set(cx + rx + 0.0046, y, Z0);
+    btn.position.set(cx + rx + 0.0034, y, Z0);
   }
 
-  // Sculpted 3D Open Spread Shirt Collar wrapping the neck cleanly with points lying flat on the chest
+  // Real two-piece shirt collar: (1) collar band hugging neck + (2) collar fall lying cleanly on shirt front
   {
+    const thetaBandStart = COLLAR_OPEN_THETA;
     const segU = 44;
-    const segV = 10;
-    const positions = [];
-    const uvs = [];
-    const indices = [];
 
-    const thetaStart = 0.34;
-    const thetaEnd = Math.PI * 2 - 0.34;
+    // 1. Collar band (stand): ~2.5 cm tall wrapping cleanly around the base of the neck
+    {
+      const segV = 6;
+      const positions = [];
+      const uvs = [];
+      const indices = [];
 
-    for (let iv = 0; iv <= segV; iv++) {
-      const v = iv / segV;
-      for (let iu = 0; iu <= segU; iu++) {
-        const u = iu / segU;
-        const theta = lerp(thetaStart, thetaEnd, u);
-        const cosT = Math.cos(theta);
-        const sinT = Math.sin(theta);
-
-        const frontFactor = smoothstep(-0.15, 0.92, cosT);
-        const foldHeight = lerp(0.016, 0.025, frontFactor);
-
-        const yTop = lerp(1.136, 1.124, frontFactor);
-        let y;
-        let x;
-        let z;
-
-        if (v <= 0.28) {
-          // Inner collar stand hugging the base of the neck
-          const tStand = v / 0.28;
-          y = lerp(1.112, yTop, tStand);
-          const standRx = lerp(0.040, 0.044, tStand);
-          const standRz = lerp(0.044, 0.048, tStand);
-          x = -2.400 + standRx * cosT;
-          z = Z0 + standRz * sinT;
-        } else {
-          // Outer collar leaf folding down and lying flat onto the upper shirt chest
-          const tLeaf = (v - 0.28) / 0.72;
-          const leafEase = smoothstep(0, 1, tLeaf);
-          y = lerp(yTop, yTop - foldHeight, tLeaf);
-          const prof = shirtProfile(y);
-          const neckRx = 0.045;
-          const neckRz = 0.049;
-          const targetRx = neckRx + (Math.max(neckRx + 0.004, prof.rx + 0.003) - neckRx) * 0.58;
-          const targetRz = neckRz + (Math.max(neckRz + 0.004, prof.rz + 0.003) - neckRz) * 0.58;
-          const rx = lerp(neckRx, targetRx, leafEase);
-          const rz = lerp(neckRz, targetRz, leafEase);
-          const cx = lerp(-2.400, prof.cx, leafEase);
-          // Slight natural collar point tuck toward center-front without flaring out
-          const pointTuck = Math.sign(sinT) * 0.004 * frontFactor * leafEase;
-          x = cx + rx * cosT;
-          z = Z0 + rz * sinT + pointTuck;
+      for (let iv = 0; iv <= segV; iv++) {
+        const v = iv / segV;
+        for (let iu = 0; iu <= segU; iu++) {
+          const u = iu / segU;
+          const theta = lerp(thetaBandStart, Math.PI * 2 - thetaBandStart, u);
+          const cosT = Math.cos(theta);
+          const sinT = Math.sin(theta);
+          const frontFactor = smoothstep(-0.1, 0.85, cosT);
+          const yBottom = lerp(1.114, 1.106, frontFactor);
+          const yTop = lerp(1.140, 1.128, frontFactor);
+          const y = lerp(yBottom, yTop, v);
+          const rx = lerp(0.0465, 0.0485, v);
+          const rz = lerp(0.0445, 0.0465, v);
+          positions.push(-2.400 + rx * cosT, y, Z0 + rz * sinT);
+          uvs.push(u * 2, v * 0.4);
         }
-
-        positions.push(x, y, z);
-        uvs.push(u * 2, v);
       }
+
+      const stride = segU + 1;
+      for (let iv = 0; iv < segV; iv++) {
+        for (let iu = 0; iu < segU; iu++) {
+          const a = iv * stride + iu;
+          const b = a + 1;
+          const c = (iv + 1) * stride + iu;
+          const d = c + 1;
+          indices.push(a, d, b, a, c, d);
+        }
+      }
+      const bandGeo = new THREE.BufferGeometry();
+      bandGeo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+      bandGeo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+      bandGeo.setIndex(indices);
+      bandGeo.computeVertexNormals();
+      addMesh(bandGeo, shirtCollarMat, 'ShirtCollarBand');
     }
 
-    const stride = segU + 1;
-    for (let iv = 0; iv < segV; iv++) {
-      for (let iu = 0; iu < segU; iu++) {
-        const a = iv * stride + iu;
-        const b = a + 1;
-        const c = (iv + 1) * stride + iu;
-        const d = c + 1;
-        indices.push(a, b, d, a, d, c);
-      }
-    }
+    // 2. Collar fall (leaf): arches over top of stand and lies cleanly on shirt front with ~6 cm pointed tips
+    {
+      const segV = 10;
+      const positions = [];
+      const uvs = [];
+      const indices = [];
 
-    const collarGeo = new THREE.BufferGeometry();
-    collarGeo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
-    collarGeo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
-    collarGeo.setIndex(indices);
-    collarGeo.computeVertexNormals();
-    addMesh(collarGeo, shirtCollarMat, 'SpreadShirtCollar');
+      for (let iv = 0; iv <= segV; iv++) {
+        const tLeaf = iv / segV;
+        const leafEase = smoothstep(0, 1, tLeaf);
+
+        for (let iu = 0; iu <= segU; iu++) {
+          const u = iu / segU;
+          const thetaBase = lerp(thetaBandStart, Math.PI * 2 - thetaBandStart, u);
+          // Front inner edges sweep smoothly toward the V-opening so the two pointed tips frame the placket
+          const edgeProximity = Math.exp(-Math.pow(Math.min(u, 1 - u) / 0.14, 2));
+          const sideSign = u < 0.5 ? 1 : -1;
+          const theta = thetaBase - sideSign * 0.34 * edgeProximity * leafEase;
+          const cosT = Math.cos(theta);
+          const sinT = Math.sin(theta);
+
+          const frontFactor = smoothstep(-0.1, 0.85, cosT);
+          const yTop = lerp(1.140, 1.128, frontFactor);
+          // ~2.6 cm at back/sides, elongating to ~6.2 cm pointed tips at the front
+          const foldDrop = lerp(0.026, 0.062, Math.pow(frontFactor, 1.45) * (0.42 + 0.58 * edgeProximity));
+
+          const y = lerp(yTop, yTop - foldDrop, tLeaf);
+          const prof = shirtProfile(y);
+          const vShirt = clamp((y - 0.62) / (COLLAR_SEAM_Y - 0.62), 0, 1);
+          const yShirtSlope = y - 0.036 * smoothstep(0.74, 0.98, vShirt) * Math.pow(Math.abs(sinT), 1.4);
+
+          const rollArch = 0.0035 * Math.sin(tLeaf * Math.PI);
+          const xBand = -2.400 + 0.0488 * cosT;
+          const zBand = Z0 + 0.0468 * sinT;
+          const xShirt = prof.cx + (prof.rx + 0.0055) * cosT;
+          const zShirt = Z0 + (prof.rz + 0.0055) * sinT;
+
+          const x = lerp(xBand, xShirt, leafEase) + rollArch * cosT;
+          const z = lerp(zBand, zShirt, leafEase) + rollArch * sinT;
+          const yOut = lerp(yTop, yShirtSlope + 0.0038, leafEase) + 0.0022 * Math.sin(tLeaf * Math.PI);
+
+          positions.push(x, yOut, z);
+          uvs.push(u * 2, tLeaf);
+        }
+      }
+
+      const stride = segU + 1;
+      for (let iv = 0; iv < segV; iv++) {
+        for (let iu = 0; iu < segU; iu++) {
+          const a = iv * stride + iu;
+          const b = a + 1;
+          const c = (iv + 1) * stride + iu;
+          const d = c + 1;
+          indices.push(a, b, d, a, d, c);
+        }
+      }
+      const fallGeo = new THREE.BufferGeometry();
+      fallGeo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+      fallGeo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+      fallGeo.setIndex(indices);
+      fallGeo.computeVertexNormals();
+      addMesh(fallGeo, shirtCollarMat, 'ShirtCollarFall');
+    }
   }
 
   // =========================================================================
