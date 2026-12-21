@@ -424,18 +424,16 @@ function buildPortraitTextures() {
         const drawX = 512 - 0.522 * drawW;
         const drawY = 341.3 - 0.345 * drawH;
 
-        fCtx.filter = 'brightness(0.95) contrast(1.08) saturate(1.02)';
         fCtx.drawImage(img, drawX, drawY, drawW, drawH);
-        fCtx.filter = 'none';
 
         // Tight frontal-face feathered oval mask: keeps ONLY forehead, brows, eyes, nose, front cheeks,
         // lips, and front beard from portrait.jpg, feathering smoothly into warm even skin BEFORE temples/jaw sides
         // so portrait hair & dark gray background never smear onto the sides of the head.
         fCtx.globalCompositeOperation = 'destination-in';
-        const maskGrad = fCtx.createRadialGradient(512, 430, 74, 512, 430, 128);
+        const maskGrad = fCtx.createRadialGradient(512, 430, 116, 512, 430, 132);
         maskGrad.addColorStop(0, 'rgba(255,255,255,1)');
-        maskGrad.addColorStop(0.58, 'rgba(255,255,255,0.96)');
-        maskGrad.addColorStop(0.84, 'rgba(255,255,255,0.38)');
+        maskGrad.addColorStop(0.90, 'rgba(255,255,255,0.98)');
+        maskGrad.addColorStop(0.98, 'rgba(255,255,255,0.45)');
         maskGrad.addColorStop(1, 'rgba(255,255,255,0)');
 
         fCtx.save();

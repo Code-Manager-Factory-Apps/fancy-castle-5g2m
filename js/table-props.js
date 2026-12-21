@@ -985,8 +985,8 @@ export function buildTableProps() {
   laptop1.rotation.y = Math.PI / 2 + 0.08;
   root.add(laptop1);
 
-  const laptop2 = buildPinkLaptop({ open: false });
-  laptop2.position.set(-1.62, TABLE_Y, 0.46);
+  const laptop2 = buildPinkLaptop({ open: true });
+  laptop2.position.set(-1.76, TABLE_Y, 0.60);
   laptop2.rotation.y = Math.PI / 2 - 0.08;
   root.add(laptop2);
 
