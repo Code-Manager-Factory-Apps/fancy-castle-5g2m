@@ -31,7 +31,7 @@
       <p id="room-caption">Person seated at dual pink laptops · Drag to orbit, right-drag to pan, scroll to zoom</p>
     </div>
     <div class="header-actions">
-      <button type="button" id="btn-toggle-info" class="hud-btn" aria-expanded="true" aria-controls="scene-info-card">
+      <button type="button" id="btn-toggle-info" class="hud-btn" aria-expanded="false" aria-controls="scene-info-card">
         Scene Guide
       </button>
       <button type="button" id="btn-toggle-refs" class="hud-btn" aria-expanded="false" aria-controls="ref-panel">
@@ -44,7 +44,7 @@
     </div>
   </header>
 
-  <section id="scene-info-card" class="scene-info-card" aria-label="Scene overview and controls">
+  <section id="scene-info-card" class="scene-info-card is-collapsed" aria-label="Scene overview and controls" aria-hidden="true">
     <div class="info-card-header">
       <span class="info-card-title">Scene Guide &amp; Breakdown</span>
       <button type="button" id="btn-close-info" class="ref-close" aria-label="Hide scene overview">&times;</button>

@@ -408,7 +408,7 @@ export function buildPersonBody() {
 
         // Slope shoulders downward inside the blazer so shirt never pokes through blazer
         const lateral = Math.abs(sinT);
-        const yAdj = y - 0.036 * smoothstep(0.74, 0.98, v) * Math.pow(lateral, 1.4);
+        const yAdj = y - 0.012 * smoothstep(0.74, 0.98, v) * Math.pow(lateral, 1.4);
 
         // Subtle natural cloth drape ripples across chest (damped at center-front behind placket)
         const fold = 0.0018 * Math.sin(theta * 5 + v * 7) * smoothstep(0.1, 0.8, v) * smoothstep(0.15, 0.55, lateral);
@@ -510,8 +510,8 @@ export function buildPersonBody() {
           const cosT = Math.cos(theta);
           const sinT = Math.sin(theta);
           const frontFactor = smoothstep(-0.1, 0.85, cosT);
-          const yBottom = lerp(1.114, 1.106, frontFactor);
-          const yTop = lerp(1.140, 1.128, frontFactor);
+          const yBottom = lerp(1.102, 1.098, frontFactor);
+          const yTop = lerp(1.118, 1.113, frontFactor);
           const y = lerp(yBottom, yTop, v);
           const rx = lerp(0.0465, 0.0485, v);
           const rz = lerp(0.0445, 0.0465, v);
@@ -538,68 +538,25 @@ export function buildPersonBody() {
       addMesh(bandGeo, shirtCollarMat, 'ShirtCollarBand');
     }
 
-    // 2. Collar fall (leaf): arches over top of stand and lies cleanly on shirt front with ~6 cm pointed tips
-    {
-      const segV = 10;
+    // 2. Two flat pointed collar leaves laid over the front chest.
+    for (const side of [-1, 1]) {
+      const points = [
+        { y: 1.108, z: side * 0.012 },
+        { y: 1.100, z: side * 0.060 },
+        { y: 1.044, z: side * 0.034 }
+      ];
       const positions = [];
-      const uvs = [];
-      const indices = [];
-
-      for (let iv = 0; iv <= segV; iv++) {
-        const tLeaf = iv / segV;
-        const leafEase = smoothstep(0, 1, tLeaf);
-
-        for (let iu = 0; iu <= segU; iu++) {
-          const u = iu / segU;
-          const thetaBase = lerp(thetaBandStart, Math.PI * 2 - thetaBandStart, u);
-          // Front inner edges sweep smoothly toward the V-opening so the two pointed tips frame the placket
-          const edgeProximity = Math.exp(-Math.pow(Math.min(u, 1 - u) / 0.14, 2));
-          const sideSign = u < 0.5 ? 1 : -1;
-          const theta = thetaBase - sideSign * 0.34 * edgeProximity * leafEase;
-          const cosT = Math.cos(theta);
-          const sinT = Math.sin(theta);
-
-          const frontFactor = smoothstep(-0.1, 0.85, cosT);
-          const yTop = lerp(1.140, 1.128, frontFactor);
-          // ~2.6 cm at back/sides, elongating to ~6.2 cm pointed tips at the front
-          const foldDrop = lerp(0.026, 0.062, Math.pow(frontFactor, 1.45) * (0.42 + 0.58 * edgeProximity));
-
-          const y = lerp(yTop, yTop - foldDrop, tLeaf);
-          const prof = shirtProfile(y);
-          const vShirt = clamp((y - 0.62) / (COLLAR_SEAM_Y - 0.62), 0, 1);
-          const yShirtSlope = y - 0.036 * smoothstep(0.74, 0.98, vShirt) * Math.pow(Math.abs(sinT), 1.4);
-
-          const rollArch = 0.0035 * Math.sin(tLeaf * Math.PI);
-          const xBand = -2.400 + 0.0488 * cosT;
-          const zBand = Z0 + 0.0468 * sinT;
-          const xShirt = prof.cx + (prof.rx + 0.0055) * cosT;
-          const zShirt = Z0 + (prof.rz + 0.0055) * sinT;
-
-          const x = lerp(xBand, xShirt, leafEase) + rollArch * cosT;
-          const z = lerp(zBand, zShirt, leafEase) + rollArch * sinT;
-          const yOut = lerp(yTop, yShirtSlope + 0.0038, leafEase) + 0.0022 * Math.sin(tLeaf * Math.PI);
-
-          positions.push(x, yOut, z);
-          uvs.push(u * 2, tLeaf);
-        }
-      }
-
-      const stride = segU + 1;
-      for (let iv = 0; iv < segV; iv++) {
-        for (let iu = 0; iu < segU; iu++) {
-          const a = iv * stride + iu;
-          const b = a + 1;
-          const c = (iv + 1) * stride + iu;
-          const d = c + 1;
-          indices.push(a, b, d, a, d, c);
-        }
+      for (const point of points) {
+        const prof = shirtProfile(point.y);
+        const sinT = clamp(point.z / prof.rz, -0.85, 0.85);
+        const cosT = Math.sqrt(Math.max(0, 1 - sinT * sinT));
+        positions.push(prof.cx + (prof.rx + 0.006) * cosT, point.y, Z0 + point.z);
       }
       const fallGeo = new THREE.BufferGeometry();
       fallGeo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
-      fallGeo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
-      fallGeo.setIndex(indices);
+      fallGeo.setIndex([0, 1, 2]);
       fallGeo.computeVertexNormals();
-      addMesh(fallGeo, shirtCollarMat, 'ShirtCollarFall');
+      addMesh(fallGeo, shirtCollarMat, `ShirtCollarLeaf_${side}`);
     }
   }
 
