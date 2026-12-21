@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "theme": {
+    "primary": "#e496a8",
+    "accent": "#6aa8d8",
+    "surface": "#12151b",
+    "text": "#f4f6f9"
+  },
+  "meta": {
+    "title": "Office Room 3D — Person Seated at Pink Laptops",
+    "description": "Interactive 3D reconstruction of the office conference room with a seated portrait subject at two rose-gold laptops, shading modes, camera presets, and GLB export."
+  },
+  "hero": {
+    "headline": "Office Room 3D",
+    "subheadline": "Person Seated at Pink Laptops",
+    "cta_label": "Download 3D Model (.glb)",
+    "cta_href": "#export-glb",
+    "image": "./assets/room-ref.jpg"
+  },
+  "sections": [
+    {
+      "id": "references",
+      "type": "gallery",
+      "heading": "Reference Photos",
+      "items": [
+        {
+          "id": "room-ref",
+          "name": "Office Room Reference",
+          "price": "",
+          "description": "Conference room with honey-oak table, two pink laptops, black mesh chairs, round table, and blue-grey wall mural.",
+          "image": "./assets/room-ref.jpg"
+        },
+        {
+          "id": "portrait-ref",
+          "name": "Portrait Subject Reference",
+          "price": "",
+          "description": "Adult man with swept dark brown hair, short full beard, charcoal-brown blazer, and light sky-blue open-collar shirt.",
+          "image": "./assets/portrait.jpg"
+        }
+      ]
+    }
+  ],
+  "footer": {
+    "note": "Local WebGL2 Three.js scene — drag to orbit, scroll to zoom, right-drag to pan."
+  }
+}

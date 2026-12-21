@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Office Room 3D — Person Seated at Pink Laptops</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23181c24'/%3E%3Crect x='6' y='9' width='20' height='14' rx='3' fill='%23e496a8'/%3E%3C/svg%3E">
+  <meta name="description" content="Explorable 3D office conference room with a seated man at two pink laptops, shading presets, reference photos, and binary GLB export.">
+  <link rel="stylesheet" href="./style.css">
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "./vendor/three/three.module.js",
+      "three/addons/": "./vendor/three/addons/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <div id="viewport-wrap">
+    <canvas id="scene-canvas" aria-label="Interactive 3D Office Room"></canvas>
+  </div>
+
+  <header class="hud-header" id="hud-header">
+    <div class="title-block">
+      <h1 id="room-title">Office Room 3D</h1>
+      <p id="room-caption">Person Seated at Pink Laptops · Drag to orbit, scroll to zoom</p>
+    </div>
+    <div class="header-actions">
+      <button type="button" id="btn-toggle-refs" class="hud-btn" aria-expanded="false" aria-controls="ref-panel">
+        <span class="btn-dot"></span>
+        Reference Photos
+      </button>
+      <button type="button" id="btn-export-glb" class="hud-btn hud-btn-primary">
+        Download 3D Model (.glb)
+      </button>
+    </div>
+  </header>
+
+  <aside id="ref-panel" class="ref-panel is-collapsed" aria-hidden="true">
+    <div class="ref-panel-header">
+      <span>Reference Photos</span>
+      <button type="button" id="btn-close-refs" class="ref-close" aria-label="Close reference photos">&times;</button>
+    </div>
+    <div class="ref-grid">
+      <figure class="ref-card">
+        <img src="./assets/room-ref.jpg" alt="Office conference room reference photo" loading="lazy">
+        <figcaption>Room Photo</figcaption>
+      </figure>
+      <figure class="ref-card">
+        <img src="./assets/portrait.jpg" alt="Portrait subject reference photo" loading="lazy">
+        <figcaption>Portrait Subject</figcaption>
+      </figure>
+    </div>
+  </aside>
+
+  <footer class="hud-dock" id="hud-dock">
+    <div class="dock-group" role="group" aria-label="Camera presets">
+      <span class="dock-label">Camera</span>
+      <div class="btn-row" id="camera-presets">
+        <button type="button" class="pill-btn is-active" data-preset="photo">Photo Angle</button>
+        <button type="button" class="pill-btn" data-preset="person-front">Person Front</button>
+        <button type="button" class="pill-btn" data-preset="person-3q">Person 3/4</button>
+        <button type="button" class="pill-btn" data-preset="room-3q">3/4 Room</button>
+        <button type="button" class="pill-btn" data-preset="side">Side View</button>
+        <button type="button" class="pill-btn" data-preset="rear">Rear View</button>
+        <button type="button" class="pill-btn" data-preset="top">Top-Down</button>
+      </div>
+    </div>
+
+    <div class="dock-divider" aria-hidden="true"></div>
+
+    <div class="dock-group" role="group" aria-label="Shading modes">
+      <span class="dock-label">Shading</span>
+      <div class="btn-row" id="shading-modes">
+        <button type="button" class="pill-btn is-active" data-shading="studio">Studio</button>
+        <button type="button" class="pill-btn" data-shading="clay">Clay</button>
+        <button type="button" class="pill-btn" data-shading="wireframe">Wireframe</button>
+      </div>
+    </div>
+  </footer>
+
+  <div id="loading-overlay" class="loading-overlay" role="status" aria-live="polite">
+    <div class="loading-card">
+      <div class="spinner" aria-hidden="true"></div>
+      <span id="loading-text">Building 3D office scene…</span>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>
